@@ -1,0 +1,14 @@
+name: MerluAIguard
+version: 1.0.0
+main: me.merlusha.merluaiguard.MerluAIguard
+api: ["1.0.0"]
+author: merlusha
+description: Professional AI Anti-Cheat for Lumi Core
+commands:
+  ai:
+    description: "Main command for MerluAIguard"
+    permission: "merluaiguard.admin"
+permissions:
+  merluaiguard.admin:
+    default: op
+    description: "Access to MerluAIguard commands"

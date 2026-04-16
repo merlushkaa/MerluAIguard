@@ -1,0 +1,12 @@
+# LumiGuard AI Configuration
+
+check-interval-ticks: 20
+action-mode: "REPORT" # Options: BAN, REPORT, TELEGRAM
+telegram-alerts: true
+min-probability: 0.95 # for Ban
+soft-cheat-threshold: 0.75 # for Telegram Report
+
+python-service-url: "http://localhost:8000"
+
+telegram-token: "YOUR_BOT_TOKEN"
+telegram-chat-id: "YOUR_CHAT_ID"

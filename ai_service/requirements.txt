@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+torch
+torchvision
+torchaudio
+onnx
+onnxruntime
+pandas
+numpy
+scikit-learn
+pydantic

@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  ai_service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ai_service/models:/app/models
+      - ./train_data.csv:/app/train_data.csv
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: always
+
+networks:
+  default:
+    name: lumiguard-net
