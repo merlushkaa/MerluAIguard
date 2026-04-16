@@ -26,41 +26,47 @@ public class PythonBridge {
     }
 
     public void predict(Player player, List<double[]> sequence) {
-        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, () -> {
-            String url = plugin.getConfigManager().getPythonServiceUrl() + "/predict";
-            String json = gson.toJson(new PredictRequest(player.getName(), sequence));
+        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, new cn.nukkit.scheduler.AsyncTask() {
+            @Override
+            public void onRun() {
+                String url = plugin.getConfigManager().getPythonServiceUrl() + "/predict";
+                String json = gson.toJson(new PredictRequest(player.getName(), sequence));
 
-            RequestBody body = RequestBody.create(json, JSON);
-            Request request = new Request.Builder()
-                    .url(url)
-                    .post(body)
-                    .build();
+                RequestBody body = RequestBody.create(json, JSON);
+                Request request = new Request.Builder()
+                        .url(url)
+                        .post(body)
+                        .build();
 
-            try (Response response = client.newCall(request).execute()) {
-                if (response.isSuccessful() && response.body() != null) {
-                    PredictResponse result = gson.fromJson(response.body().string(), PredictResponse.class);
-                    handlePrediction(player, result);
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        PredictResponse result = gson.fromJson(response.body().string(), PredictResponse.class);
+                        handlePrediction(player, result);
+                    }
+                } catch (IOException e) {
+                    plugin.getLogger().error("AI Service prediction failed: " + e.getMessage());
                 }
-            } catch (IOException e) {
-                plugin.getLogger().error("AI Service prediction failed: " + e.getMessage());
             }
         });
     }
 
     public void train() {
-        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, () -> {
-            String url = plugin.getConfigManager().getPythonServiceUrl() + "/train";
-            Request request = new Request.Builder()
-                    .url(url)
-                    .post(RequestBody.create("", null))
-                    .build();
+        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, new cn.nukkit.scheduler.AsyncTask() {
+            @Override
+            public void onRun() {
+                String url = plugin.getConfigManager().getPythonServiceUrl() + "/train";
+                Request request = new Request.Builder()
+                        .url(url)
+                        .post(RequestBody.create("", null))
+                        .build();
 
-            try (Response response = client.newCall(request).execute()) {
-                if (response.isSuccessful()) {
-                    plugin.getLogger().info("AI Training started successfully.");
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful()) {
+                        plugin.getLogger().info("AI Training started successfully.");
+                    }
+                } catch (IOException e) {
+                    plugin.getLogger().error("AI Service training failed: " + e.getMessage());
                 }
-            } catch (IOException e) {
-                plugin.getLogger().error("AI Service training failed: " + e.getMessage());
             }
         });
     }

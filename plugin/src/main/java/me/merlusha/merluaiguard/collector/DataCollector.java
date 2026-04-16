@@ -48,8 +48,8 @@ public class DataCollector implements Listener {
         Player player = event.getPlayer();
         PlayerData data = getPlayerData(player);
         
-        Vector3 from = event.getFrom().asVector3();
-        Vector3 to = event.getTo().asVector3();
+        Vector3 from = event.getFrom();
+        Vector3 to = event.getTo();
         
         double deltaXYZ = from.distance(to);
         double deltaYaw = Math.abs(event.getTo().getYaw() - event.getFrom().getYaw());
@@ -78,7 +78,7 @@ public class DataCollector implements Listener {
             data.lastReach = distance;
             
             Vector3 direction = damager.getDirectionVector();
-            Vector3 toEntity = event.getEntity().asVector3().subtract(damager.asVector3()).normalize();
+            Vector3 toEntity = event.getEntity().getLocation().subtract(damager.getLocation()).normalize();
             data.lastHitBoxAngle = Math.acos(direction.dot(toEntity));
         }
     }
@@ -116,17 +116,20 @@ public class DataCollector implements Listener {
     }
 
     private void saveTrainingData(double[] features, int label) {
-        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, () -> {
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter("train_data.csv", true))) {
-                StringBuilder sb = new StringBuilder();
-                for (double f : features) {
-                    sb.append(f).append(",");
+        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, new cn.nukkit.scheduler.AsyncTask() {
+            @Override
+            public void onRun() {
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter("train_data.csv", true))) {
+                    StringBuilder sb = new StringBuilder();
+                    for (double f : features) {
+                        sb.append(f).append(",");
+                    }
+                    sb.append(label);
+                    writer.write(sb.toString());
+                    writer.newLine();
+                } catch (IOException e) {
+                    plugin.getLogger().error("Failed to save training data: " + e.getMessage());
                 }
-                sb.append(label);
-                writer.write(sb.toString());
-                writer.newLine();
-            } catch (IOException e) {
-                plugin.getLogger().error("Failed to save training data: " + e.getMessage());
             }
         });
     }

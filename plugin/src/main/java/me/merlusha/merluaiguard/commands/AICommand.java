@@ -67,9 +67,9 @@ public class AICommand extends Command {
                     return;
                 }
                 
-                Optional<Player> player = plugin.getServer().getPlayer(nick);
-                if (player.isPresent()) {
-                    plugin.getDataCollector().startTraining(player.get(), trainLabel);
+                Player player = plugin.getServer().getPlayer(nick);
+                if (player != null) {
+                    plugin.getDataCollector().startTraining(player, trainLabel);
                 } else {
                     sender.sendMessage("§cPlayer not found.");
                 }
@@ -83,9 +83,9 @@ public class AICommand extends Command {
                     sender.sendMessage("§cUsage: /ai train stop <nick>");
                     return;
                 }
-                Optional<Player> stopPlayer = plugin.getServer().getPlayer(args[2]);
-                if (stopPlayer.isPresent()) {
-                    plugin.getDataCollector().stopTraining(stopPlayer.get());
+                Player stopPlayer = plugin.getServer().getPlayer(args[2]);
+                if (stopPlayer != null) {
+                    plugin.getDataCollector().stopTraining(stopPlayer);
                 } else {
                     sender.sendMessage("§cPlayer not found.");
                 }

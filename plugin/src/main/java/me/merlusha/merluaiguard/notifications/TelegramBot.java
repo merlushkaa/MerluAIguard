@@ -27,23 +27,26 @@ public class TelegramBot {
         String message = String.format("🚨 *MerluAIguard Alert* 🚨\n\nPlayer: *%s*\nLevel: *%s*\nProbability: *%.2f%%*\n\nAction: *%s*", 
             player, level, probability * 100, plugin.getConfigManager().getActionMode());
 
-        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, () -> {
-            String url = "https://api.telegram.org/bot" + token + "/sendMessage";
-            String jsonBody = String.format("{\"chat_id\": \"%s\", \"text\": \"%s\", \"parse_mode\": \"Markdown\"}", 
-                chatId, message.replace("\n", "\\n"));
+        plugin.getServer().getScheduler().scheduleAsyncTask(plugin, new cn.nukkit.scheduler.AsyncTask() {
+            @Override
+            public void onRun() {
+                String url = "https://api.telegram.org/bot" + token + "/sendMessage";
+                String jsonBody = String.format("{\"chat_id\": \"%s\", \"text\": \"%s\", \"parse_mode\": \"Markdown\"}", 
+                    chatId, message.replace("\n", "\\n"));
 
-            RequestBody body = RequestBody.create(jsonBody, JSON);
-            Request request = new Request.Builder()
-                    .url(url)
-                    .post(body)
-                    .build();
+                RequestBody body = RequestBody.create(jsonBody, JSON);
+                Request request = new Request.Builder()
+                        .url(url)
+                        .post(body)
+                        .build();
 
-            try (Response response = client.newCall(request).execute()) {
-                if (!response.isSuccessful()) {
-                    plugin.getLogger().error("Telegram notification failed: " + response.code());
+                try (Response response = client.newCall(request).execute()) {
+                    if (!response.isSuccessful()) {
+                        plugin.getLogger().error("Telegram notification failed: " + response.code());
+                    }
+                } catch (IOException e) {
+                    plugin.getLogger().error("Telegram notification error: " + e.getMessage());
                 }
-            } catch (IOException e) {
-                plugin.getLogger().error("Telegram notification error: " + e.getMessage());
             }
         });
     }
